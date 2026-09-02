@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ye dekh kuch banaya hai 🤍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Gaegu:wght@400;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<audio id="bg-music" loop preload="auto" playsinline>
+  <source src="audio/tere-hi-hum.mp3" type="audio/mpeg" />
+</audio>
+<button type="button" id="btn-music" class="btn-music is-waiting" aria-label="Play music" title="play music" hidden>♪</button>
+
+<div id="enter-gate" class="enter-gate" role="dialog" aria-label="Open the site">
+  <button type="button" id="btn-enter" class="enter-btn">
+    <span class="enter-kicker">a tiny site, for you</span>
+    <span class="enter-title">tap to open 🌷</span>
+    <span class="enter-hint">music on · headphones recommended</span>
+  </button>
+</div>
+
+<div id="hearts-bg" class="hearts-bg" aria-hidden="true"></div>
+<div id="pop-host" class="pops" aria-hidden="true"></div>
+<div id="wipe-host"></div>
+<div id="hearts-host"></div>
+
+<p class="tagline">your bitch friend made this for you</p>
+
+<div class="card">
+
+  <!-- 1 — opening -->
+  <section class="screen is-active" data-screen="1">
+    <div class="row row--centered">
+      <div class="col-img">
+        <img src="img/hero-rain-dinner.jpeg" alt="two people at a small table on a rainy night, one feeding the other" />
+        <p class="caption">rainy night, warm food, no rush ☁️</p>
+      </div>
+      <div class="col-text">
+        <h1>Dikshuuuu</h1>
+        <div class="stack">
+          <p>I know you're dealing with a lot right now.</p>
+          <p>So I made you a tiny website</p>
+          <p class="hand">No lectures<br />No gyaan<br />No “be strong” pressure</p>
+          <p>Just a little reminder that you don't have to go through everything alone DIKSHUUUU🤍</p>
+          <p class="lead--ink">Ready?</p>
+        </div>
+        <button class="btn btn--bounce" data-next>Okay, show me →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 — the checklist -->
+  <section class="screen" data-screen="2">
+    <div class="row row--flip">
+      <div class="col-img">
+        <img src="img/medicine.jpeg" alt="a tiny cartoon couple: one wrapped in a blanket being handed medicine" />
+        <p class="caption">medicine time. no arguing</p>
+      </div>
+      <div class="col-text">
+        <h2>First things first…</h2>
+        <p class="hand">Your only job right now:</p>
+        <div class="list">
+          <div class="list-row"><span>💊</span><span>Take your medicines on time</span></div>
+          <div class="list-row"><span>😒</span><span>Take care of yourself &amp; follow what your doctor has advised</span></div>
+          <div class="list-row"><span>🛌</span><span>Rest when your body asks you to</span></div>
+          <div class="list-row"><span>🍲</span><span>Eat properly, even if it's just something simple</span></div>
+          <div class="list-row"><span>💧</span><span>VERY IMPORTANT Drink more and more water</span></div>
+          <div class="list-row"><span>🩺</span><span>Don't ignore the fever or pain, keep your doctor updated</span></div>
+        </div>
+       
+        <button class="btn" data-next>Okay okay, next 😒 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 — bad days are allowed -->
+  <section class="screen" data-screen="3">
+    <div class="row row--centered">
+      <div class="col-img">
+        <img src="img/soup.jpeg" alt="someone sulking on the couch with tissues while the other holds a bowl of soup" />
+        <p class="caption">healthy khana is now mandatory 🍲</p>
+      </div>
+      <div class="col-text">
+        <p class="kicker">a very important reminder</p>
+        <h2>Diksha listen carefully.</h2>
+        <p class="lead">You are allowed to have bad days.</p>
+        <div class="list">
+          <div class="allow-row">You are allowed to feel tired.</div>
+          <div class="allow-row">You are allowed to be bored.</div>
+          <div class="allow-row">You are allowed to complain.</div>
+          <div class="allow-row">You are allowed to say “I don't feel like talking today.”</div>
+        </div>
+        <div class="stack stack--tight">
+          <p>You don't have to pretend you're okay all the time.</p>
+          <p>Being strong doesn't mean never falling apart.</p>
+          <p class="muted">Sometimes being strong is good but just remember</p>
+          <p class="hand--ink">“MAI HU YAHI TERE SATHHHH” 🌷</p>
+        </div>
+        <button class="btn" data-next>One more thing →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 — call me -->
+  <section class="screen" data-screen="4">
+    <div class="row row--flip row--centered">
+      <div class="col-img">
+        <img src="img/porch.jpeg" alt="one person standing quietly with a mug beside the other on a plant-filled porch" />
+        <p class="caption">just here. no agenda. ☕</p>
+      </div>
+      <div class="col-text">
+        <h2>And if you forget…</h2>
+        <div class="list">
+          <div class="call-row"><p class="muted">If things feel overwhelming…</p><p class="shout">call me.</p></div>
+          <div class="call-row"><p class="muted">If you want to rant…</p><p class="shout">call me.</p></div>
+          <div class="call-row"><p class="muted">If you don't want advice and just want someone to listen…</p><p class="shout">call me.</p></div>
+          <div class="call-row"><p class="muted">And if you just want someone sitting quietly on the other side of the phone…</p><p style="margin-top:6px">you already know where to find me. 🤍</p></div>
+        </div>
+        <div>
+          <p class="hand--muted">No conditions.<br />No expectations.</p>
+          <p class="big" style="margin-top:8px">I'm here.</p>
+        </div>
+        <button class="btn" data-next>Okay, you're getting emotional now 🥺 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 — the future -->
+  <section class="screen" data-screen="5">
+    <div class="row">
+      <div class="col-img">
+        <img src="img/night-balcony.jpeg" alt="a night balcony with plants, books, fairy lights and two mugs of chai" />
+        <p class="caption">someday, a balcony like this 🏡</p>
+      </div>
+      <div class="col-text">
+        <p class="lead">So… get well soon, okay?</p>
+        <p style="font-size:18px">Because we still have things to do.</p>
+        <div class="list">
+          <p class="future-row">Like finding a cute little place in Bangalore…</p>
+          <p class="future-row">arguing about which sofa to buy…</p>
+          <p class="future-row">putting way too many plants everywhere…</p>
+          <p class="future-row">decorating one corner for absolutely no reason…</p>
+          <p class="future-row">making the house unnecessarily cozy…</p>
+          <p class="future-row">fighting over who gets the comfortable side of the couch…</p>
+          <p class="future-row">and probably realizing that neither of us knows how to properly assemble IKEA furniture. 😂</p>
+        </div>
+        <p style="font-size:18px">There are still so many little things waiting for you. 🏡🤍</p>
+        <button class="btn" data-next>One last thing →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 — the final letter -->
+  <section class="screen" data-screen="6">
+    <div class="night">
+      <div class="stars" id="stars"></div>
+      <div class="col-img" style="order:2">
+        <img src="img/growing-old.jpeg" alt="an old couple in golden light, one feeding the other a spoonful of soup, their shadows dancing on the wall" />
+        <p class="caption"></p>
+      </div>
+      <div class="col-text" style="order:1">
+        <div class="moon"></div>
+        <h2>One last thing, Diksha.</h2>
+        <div class="stack stack--tight" style="line-height:1.7">
+          <p class="muted">I don't know what tomorrow looks like.</p>
+          <p class="muted">I don't know what life is going to throw at you next.</p>
+          <p>But I do know this:</p>
+          <p class="shout">You don't have to face it alone.</p>
+          <p>Take your time.<br />Get better.<br />Take care of yourself.</p>
+          <p class="muted">And whenever you look around and think<br />“I have too much going on…”</p>
+          <p>remember there's someone quietly cheering for you from your corner.</p>
+          <p class="shout" style="font-size:29px">Get well soon, Diksha. 🤍</p>
+          <p>We have a cute little Bangalore home to decorate someday 🏡</p>
+          <p class="sign">— Param</p>
+        </div>
+        <button class="btn btn--night" id="btn-surprise">wait, one surprise 🎁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 — the surprise -->
+  <section class="screen" data-screen="7">
+    <div class="surprise">
+      <h2>SuperYou  Blue wala, tera favourite 🍟</h2>
+      <p class="lead">Physically toh nahi… par digitally toh kha sakti hai na? 😌</p>
+      <div class="chips-stage" id="chips-stage"></div>
+      <p class="chips-msg" id="chips-msg">le le, tera packet. 🍟</p>
+      <button class="btn btn--chips" id="btn-chips">ek aur packet 🍟</button>
+      <div class="stack stack--tight">
+        <p class="caption">P.S. Jacku bhai bhi wait kar raha hai. Usse fever samajh nahi aata, sirf walks samajh aate hain. So jaa uske sath bhi 🐶</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="dots" id="dots"></div>
+<button class="btn-back" id="btn-back" hidden>← back</button>
+
+<script src="app.js"></script>
+</body>
+</html>
