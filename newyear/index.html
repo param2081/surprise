@@ -110,7 +110,7 @@ button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
 
 <canvas id="sky" aria-hidden="true"></canvas>
 <audio id="bgm" loop preload="auto" playsinline>
-  <source src="apocalypse.mp3" type="audio/mpeg" />
+  <source src="/newyear/apocalypse.mp3" type="audio/mpeg" />
 </audio>
 <button class="sound" id="sound" type="button" hidden>mute</button>
 
@@ -121,7 +121,7 @@ button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
 
 <section class="act" id="chat">
   <div class="chat-top">
-    <div class="face"><img src="her.jpg" alt="Diksha" /></div>
+    <div class="face"><img src="/newyear/her.jpg" alt="Diksha" /></div>
     <div><strong>Dikshuuuu</strong><span>kuch din se chup</span></div>
   </div>
   <div class="chat-body">
@@ -152,7 +152,7 @@ button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
 <div id="flash"></div>
 
 <figure class="act" id="herReveal">
-  <img src="her.jpg" alt="Diksha smiling" />
+  <img src="/newyear/her.jpg" alt="Diksha smiling" />
   <figcaption>ye smile. 2027 mein bhi.</figcaption>
 </figure>
 
@@ -202,7 +202,7 @@ const sky = $('sky');
 const ctx = sky.getContext('2d');
 const COLORS = ['#d4ff4f', '#ff5c8a', '#6fb7ff', '#ffffff', '#ffb84d'];
 const herImg = new Image();
-herImg.src = 'her.jpg';
+herImg.src = '/newyear/her.jpg';
 let W = 0, H = 0, dust = [], sparks = [], dots = [], partyUntil = 0, nextBoom = 0, last = 0;
 
 function resize() {
