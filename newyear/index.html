@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05060f" />
+<title>typing…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --void: #05060f;
+  --bar: #10131f;
+  --line: #20253a;
+  --text: #eef0fa;
+  --dim: #8d94b0;
+  --lime: #d4ff4f;
+  --sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--void); color: var(--text); font-family: var(--sans); overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+.act { position: fixed; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s ease, visibility 1s; }
+.act.on { opacity: 1; visibility: visible; pointer-events: auto; }
+.act:not(.on) .follow.on { visibility: hidden; pointer-events: none; }
+
+.sound { position: fixed; z-index: 9; top: max(14px, env(safe-area-inset-top)); right: 14px; min-width: 44px; height: 44px; padding: 0 10px; font-size: 13px; color: var(--dim); }
+
+/* 0: the cursor */
+#open { width: 100%; background: var(--void); z-index: 8; }
+#open b { font-size: clamp(44px, 13vw, 96px); font-weight: 800; letter-spacing: -.04em; }
+#open small { position: absolute; left: 0; right: 0; bottom: 12vh; font-size: 15px; color: var(--dim); }
+.caret { display: inline-block; width: 3px; height: 1.05em; margin-left: 3px; vertical-align: -.16em; background: var(--lime); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 1: the chat */
+#chat { background: var(--void); display: flex; flex-direction: column; }
+.chat-top { display: flex; align-items: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 70px 14px 18px; background: var(--bar); border-bottom: 1px solid var(--line); }
+.face { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--void); font-weight: 800; font-size: 20px; }
+.chat-top strong { display: block; font-size: 17px; font-weight: 500; }
+.chat-top span { font-size: 13px; color: var(--dim); }
+.chat-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 24px; text-align: center; }
+.chat-body p { font-family: var(--serif); font-size: clamp(34px, 9vw, 60px); line-height: 1.08; opacity: 0; transform: translateY(12px); transition: .9s ease; }
+.chat-body p.on { opacity: 1; transform: none; }
+.follow { opacity: 0; visibility: hidden; transition: .8s ease; padding: 14px 24px; border: 1px solid var(--lime); border-radius: 99px; color: var(--lime); font-size: 17px; }
+.follow.on { opacity: 1; visibility: visible; }
+.composer { display: flex; align-items: center; gap: 10px; padding: 12px 14px max(18px, env(safe-area-inset-bottom)); }
+.field { flex: 1; min-height: 50px; padding: 13px 18px; border-radius: 25px; background: var(--bar); border: 1px solid var(--line); font-size: 17px; line-height: 1.35; }
+.send { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--dim); font-size: 20px; }
+
+/* 2: the deleted ones */
+.say { position: absolute; left: 24px; right: 24px; text-align: center; font-family: var(--serif); line-height: 1.12; }
+#stars .say.top { top: 9vh; font-size: clamp(27px, 7vw, 42px); }
+#stars .say.read { top: 72vh; font-size: clamp(27px, 7.2vw, 48px); font-style: italic; color: var(--lime); transition: opacity .3s; }
+.figure { position: absolute; top: 24vh; left: 50%; height: 43vh; width: min(66vw, 38vh); transform: translateX(-50%); }
+.figure svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.figure line { stroke: var(--lime); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 1s; }
+.figure line.on { opacity: .75; }
+.star { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.star::before { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px rgba(170, 190, 255, .65); animation: pulse 1.8s ease-in-out infinite; animation-delay: var(--d); }
+.star.on::before { background: var(--lime); box-shadow: 0 0 26px 8px rgba(212, 255, 79, .5); animation: none; }
+@keyframes pulse { 50% { transform: scale(1.7); } }
+#stars .follow { position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+/* 3: hold */
+#hold { width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#year { position: absolute; left: 0; right: 0; top: 50%; margin-top: -.62em; font-size: clamp(110px, 35vw, 330px); line-height: 1.2; font-weight: 800; letter-spacing: -.07em; text-align: center; }
+#hold .say.top { top: 14vh; font-size: clamp(30px, 8vw, 50px); }
+#hold .say.low { bottom: 14vh; font-family: var(--sans); font-size: 17px; color: var(--dim); }
+.fuse { position: absolute; left: 0; bottom: 0; height: 8px; width: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+
+#flash { position: fixed; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none; }
+#flash.go { animation: flash .9s ease-out; }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 4: sent */
+#sent { display: flex; flex-direction: column; justify-content: safe center; align-items: flex-end; gap: 10px; padding: max(54px, env(safe-area-inset-top)) max(20px, calc(50vw - 300px)) max(36px, env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.bubble { max-width: 86%; padding: 12px 18px; border-radius: 22px 22px 6px 22px; background: var(--lime); color: #10140a; font-size: clamp(16.5px, 4.4vw, 21px); font-weight: 500; line-height: 1.35; opacity: 0; transform: translateY(20px) scale(.95); transform-origin: right bottom; transition: .5s cubic-bezier(.2, .9, .3, 1.2); }
+.bubble.on, .meta.on { opacity: 1; transform: none; }
+.meta { font-size: 15px; color: var(--dim); opacity: 0; transition: .8s; }
+.meta button { padding: 14px 0; text-decoration: underline; text-underline-offset: 4px; }
+.face { overflow: hidden; padding: 0; }
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; display: block; }
+
+/* her: first made of light, then solid */
+#herReveal { z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+#herReveal img {
+  width: min(72vw, 330px); max-height: 52vh; object-fit: cover;
+  border-radius: 150px 150px 18px 18px;
+  border: 1px solid rgba(212, 255, 79, .55);
+  box-shadow: 0 0 70px rgba(212, 255, 79, .20), 0 30px 80px rgba(0, 0, 0, .65);
+  transform: rotate(-1.5deg) scale(.95); transition: transform 2.2s ease;
+}
+#herReveal.on img { transform: rotate(-1.5deg) scale(1); }
+#herReveal figcaption { margin-top: 20px; padding: 0 24px; text-align: center; font-family: var(--serif); font-style: italic; font-size: clamp(26px, 7vw, 40px); line-height: 1.15; color: var(--lime); }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret, .star::before { animation: none; }
+  #flash.go { animation: none; }
+  .act, .bubble, .chat-body p, #herReveal img { transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<audio id="bgm" loop preload="auto" playsinline>
+  <source src="apocalypse.mp3" type="audio/mpeg" />
+</audio>
+<button class="sound" id="sound" type="button" hidden>mute</button>
+
+<button class="act on" id="open" type="button">
+  <b>Dikshuu<i class="caret"></i></b>
+  <small>tap kar. sound on rakhna.</small>
+</button>
+
+<section class="act" id="chat">
+  <div class="chat-top">
+    <div class="face"><img src="her.jpg" alt="Diksha" /></div>
+    <div><strong>Dikshuuuu</strong><span>kuch din se chup</span></div>
+  </div>
+  <div class="chat-body">
+    <p id="c1">Roz likha.</p>
+    <p id="c2">Roz mitaya.</p>
+    <button class="follow" id="toStars" type="button">click here</button>
+  </div>
+  <div class="composer">
+    <div class="field"><span id="draft"></span><i class="caret"></i></div>
+    <div class="send" aria-hidden="true">➤</div>
+  </div>
+</section>
+
+<section class="act" id="stars">
+  <p class="say top" id="starTop">Yahan.<br />Ek ek karke chhu.</p>
+  <div class="figure" id="figure"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <p class="say read" id="starRead" aria-live="polite"></p>
+  <button class="follow" id="toHold" type="button">ab 2026 khatam karein?</button>
+</section>
+
+<button class="act" id="hold" type="button" aria-label="Press and hold to finish 2026">
+  <span class="say top" id="holdTop">Ye saal bhaari tha.</span>
+  <span id="year">2026</span>
+  <span class="say low">daba ke rakh. chhodna mat.</span>
+  <span class="fuse" id="fuse"></span>
+</button>
+
+<div id="flash"></div>
+
+<figure class="act" id="herReveal">
+  <img src="her.jpg" alt="Diksha smiling" />
+  <figcaption>ye smile. 2027 mein bhi.</figcaption>
+</figure>
+
+<section class="act" id="sent">
+  <p class="bubble">Happy New Year, Diksha. 🤍</p>
+  <p class="bubble">Kuch din se baat nahi hui… par sach bolun?</p>
+  <p class="bubble">Baat ho ya na ho, dimaag mein sabse upar tu hi rehti hai.</p>
+  <p class="bubble">Koi bhi funny cheez dikhe, sabse pehle tujhe bhejne ka mann karta hai.</p>
+  <p class="bubble">Is saal bas itna chahiye tu time pe soye, dhang se khaye, apni health ka khayal rakhe aur bina wajah muskuraye.</p>
+  <p class="bubble">Jacku ko bhi meri taraf se hug de dena.</p>
+  <p class="bubble">Reply zaroori nahi. Jab mann kare, bas ek “hi” bhej dena.</p>
+  <p class="bubble">I know you are a super girl and you will do great things this year, I am so proud of you. You are my rockstar</p>
+  <p class="bubble">Miss you, yaar. Bahut zyada.</p>
+  <p class="meta">is baar delete nahi kiya. — Param</p>
+  <p class="meta"><button type="button" id="again">phir se</button></p>
+</section>
+
+<script>
+/* ---------- words: change these freely ---------- */
+
+// typed and deleted in the chat
+const DRAFTS = ['kaisi hai?', 'aaj blue wala SuperYou dikha', 'sun na', 'miss you yaar'];
+
+// one per star, exactly 7 (together they draw the letter D)
+const UNSENT = [
+  'kaisi hai?',
+  'khana khaya?',
+  'aaj blue wala SuperYou dikha',
+  'Jacku kaisa hai?',
+  'tu hoti toh bahut hasti',
+  'sun na',
+  'miss you yaar'
+];
+
+const HOLD_LINES = ['Ye saal bhaari tha.', 'Tune phir bhi nikaal diya.', 'Proud of you.', 'Ab chhod isko.'];
+
+/* ---------- helpers ---------- */
+
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const show = id => document.querySelectorAll('.act').forEach(a => a.classList.toggle('on', a.id === id));
+
+/* ---------- sky: stars, fireworks, words made of light ---------- */
+
+const sky = $('sky');
+const ctx = sky.getContext('2d');
+const COLORS = ['#d4ff4f', '#ff5c8a', '#6fb7ff', '#ffffff', '#ffb84d'];
+const herImg = new Image();
+herImg.src = 'her.jpg';
+let W = 0, H = 0, dust = [], sparks = [], dots = [], partyUntil = 0, nextBoom = 0, last = 0;
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  sky.width = W * dpr; sky.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dust = Array.from({ length: 150 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .4 + Math.random() * 1.1, p: Math.random() * 6 }));
+}
+addEventListener('resize', resize);
+resize();
+
+function firework(x = W * (.1 + Math.random() * .8), y = H * (.08 + Math.random() * .75), n = 60, power = 210) {
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, v = power * (.25 + Math.random() * .75);
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+  }
+}
+
+// moves the light particles into the shape of some text
+function spell(lines) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const t = c.getContext('2d', { willReadFrequently: true });
+  const font = px => '800 ' + px + "px 'Bricolage Grotesque', system-ui, sans-serif";
+  t.font = font(100);
+  const widest = Math.max(...lines.map(l => t.measureText(l).width));
+  const size = Math.min(W * .88 / widest * 100, 230, H * .7 / lines.length);
+  t.font = font(size);
+  t.textAlign = 'center'; t.textBaseline = 'middle';
+  lines.forEach((l, i) => t.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size));
+  const px = t.getImageData(0, 0, c.width, c.height).data;
+  let pts = [];
+  const step = W < 600 ? 3 : 5;
+  for (let y = 0; y < c.height; y += step)
+    for (let x = 0; x < c.width; x += step)
+      if (px[(y * c.width + x) * 4 + 3] > 128) pts.push([x, y]);
+  pts.sort(() => Math.random() - .5);
+  pts = pts.slice(0, 5000);
+  while (dots.length < pts.length) {
+    const a = Math.random() * 6.283, v = 300 + Math.random() * 900;
+    dots.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, color: COLORS[dots.length % 5] });
+  }
+  dots.length = pts.length;
+  dots.forEach((d, i) => {
+    [d.tx, d.ty] = pts[i];
+    d.color = pts[i][2] || COLORS[i % 5];
+    if (calm) { d.x = d.tx; d.y = d.ty; d.vx = d.vy = 0; }
+  });
+}
+
+// moves the same light particles into her photo, pixel by pixel
+async function portrait() {
+  try { await Promise.race([herImg.decode(), wait(2500)]); } catch (_) {}
+  if (!herImg.naturalWidth) return false;
+  // crop tighter onto her so the bright background doesn't shout over her face
+  const sx = herImg.naturalWidth * .10, sy = herImg.naturalHeight * .07;
+  const sw = herImg.naturalWidth * .80, sh = herImg.naturalHeight * .86;
+  const aspect = sw / sh;
+  let pw = Math.min(W * .84, 420), ph = pw / aspect;
+  if (ph > H * .60) { ph = H * .60; pw = ph * aspect; }
+  const c = document.createElement('canvas');
+  c.width = Math.round(pw); c.height = Math.round(ph);
+  const t = c.getContext('2d', { willReadFrequently: true });
+  t.drawImage(herImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  let px;
+  try { px = t.getImageData(0, 0, c.width, c.height).data; } catch (_) { return false; }
+  const ox = (W - pw) / 2, oy = (H - ph) / 2, step = W < 600 ? 3 : 4;
+  let pts = [];
+  for (let y = 0; y < c.height; y += step)
+    for (let x = 0; x < c.width; x += step) {
+      const i = (y * c.width + x) * 4;
+      if (px[i + 3] < 200) continue;
+      let cr = px[i], cg = px[i + 1], cb = px[i + 2];
+      if (cr * .299 + cg * .587 + cb * .114 < 16) continue;
+      // lift shadows so hair and the black blazer still read as dim light, not void
+      cr = Math.min(255, cr * 1.45 + 34); cg = Math.min(255, cg * 1.45 + 34); cb = Math.min(255, cb * 1.45 + 34);
+      pts.push([ox + x, oy + y, 'rgb(' + cr + ',' + cg + ',' + cb + ')']);
+    }
+  if (pts.length < 600) return false;
+  pts.sort(() => Math.random() - .5);
+  pts = pts.slice(0, 9000);
+  while (dots.length < pts.length) {
+    const a = Math.random() * 6.283, v = 300 + Math.random() * 900;
+    dots.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, color: '#ffffff' });
+  }
+  dots.length = pts.length;
+  dots.forEach((d, i) => {
+    [d.tx, d.ty, d.color] = pts[i];
+    if (calm) { d.x = d.tx; d.y = d.ty; d.vx = d.vy = 0; }
+  });
+  return true;
+}
+
+function scatter() {
+  if (!calm) dots.forEach(d => sparks.push({ x: d.x, y: d.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .7) * 220, life: 1, color: d.color }));
+  dots = [];
+}
+
+function frame(now) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, .04));
+  last = now;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#cdd6ff';
+  dust.forEach(s => {
+    ctx.globalAlpha = calm ? .5 : .3 + .3 * Math.sin(now / 900 + s.p);
+    ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6);
+  });
+  if (now < partyUntil && now > nextBoom && !calm) {
+    firework();
+    boom(.12);
+    nextBoom = now + 350 + Math.random() * 500;
+  }
+  sparks = sparks.filter(p => p.life > 0);
+  sparks.forEach(p => {
+    p.vx *= 1 - 1.3 * dt; p.vy = p.vy * (1 - 1.3 * dt) + 70 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt / 1.7;
+    ctx.globalAlpha = Math.max(p.life, 0) * (dots.length ? .55 : 1);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 2.6, 2.6);
+  });
+  ctx.globalAlpha = 1;
+  dots.forEach(d => {
+    d.vx = (d.vx + (d.tx - d.x) * 38 * dt) * (1 - 6.5 * dt);
+    d.vy = (d.vy + (d.ty - d.y) * 38 * dt) * (1 - 6.5 * dt);
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    ctx.fillStyle = d.color;
+    ctx.fillRect(d.x, d.y, 2.5, 2.5);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- sound: Apocalypse + light effects ---------- */
+
+const bgm = $('bgm');
+bgm.volume = 0.7;
+let ac = null, master = null, echo = null, quiet = false;
+
+function note(freq, vol = .1, len = 2.4) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .015);
+  g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g); g.connect(master); g.connect(echo);
+  o.start(t); o.stop(t + len);
+}
+
+function boom(vol = .5) {
+  if (!ac) return;
+  const len = 1.3, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+
+function startSound() {
+  bgm.play().catch(() => {});
+  $('sound').hidden = false;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || ac) return;
+  ac = new AC();
+  ac.resume();
+  master = ac.createGain(); master.gain.value = .65; master.connect(ac.destination);
+  echo = ac.createDelay(1); echo.delayTime.value = .42;
+  const back = ac.createGain(); back.gain.value = .35;
+  echo.connect(back); back.connect(echo); back.connect(master);
+}
+
+$('sound').onclick = () => {
+  quiet = !quiet;
+  bgm.muted = quiet;
+  if (!quiet && bgm.paused) bgm.play().catch(() => {});
+  if (master) master.gain.value = quiet ? 0 : .65;
+  $('sound').textContent = quiet ? 'unmute' : 'mute';
+};
+
+/* ---------- 0 → 1: typing and deleting ---------- */
+
+$('open').onclick = async () => {
+  $('open').onclick = null;
+  startSound();
+  show('chat');
+  await wait(1300);
+  for (const line of DRAFTS) {
+    for (let i = 1; i <= line.length; i++) { $('draft').textContent = line.slice(0, i); await wait(55 + Math.random() * 55); }
+    await wait(1000);
+    for (let i = line.length - 1; i >= 0; i--) { $('draft').textContent = line.slice(0, i); await wait(24); }
+    await wait(450);
+  }
+  $('c1').classList.add('on');
+  await wait(1200);
+  $('c2').classList.add('on');
+  await wait(1300);
+  $('toStars').classList.add('on');
+};
+
+/* ---------- 2: stars that draw a D ---------- */
+
+const D = [[0, 0], [58, 4], [98, 32], [98, 68], [58, 96], [0, 100], [0, 50]];
+const svg = $('figure').querySelector('svg');
+const lit = new Set();
+const lines = D.map((p, i) => {
+  const q = D[(i + 1) % 7], l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', p[0]); l.setAttribute('y1', p[1]); l.setAttribute('x2', q[0]); l.setAttribute('y2', q[1]);
+  svg.appendChild(l);
+  return l;
+});
+
+D.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'star';
+  b.setAttribute('aria-label', 'star ' + (i + 1));
+  b.style.cssText = 'left:' + p[0] + '%;top:' + p[1] + '%;--d:-' + i * .37 + 's';
+  b.onclick = async () => {
+    if (lit.size === 7) return;
+    b.classList.add('on');
+    lit.add(i);
+    note([440, 493.9, 523.3, 587.3, 659.3, 784, 880][lit.size - 1], .16, 3);
+    $('starRead').textContent = UNSENT[i];
+    lines.forEach((l, k) => l.classList.toggle('on', lit.has(k) && lit.has((k + 1) % 7)));
+    if (lit.size < 7) return;
+    await wait(2200);
+    $('starTop').textContent = 'Dekh kya bana.';
+    $('starRead').textContent = '';
+    await wait(1900);
+    $('starRead').textContent = 'Kuch bhi sochun, tu hi.';
+    await wait(2200);
+    $('toHold').classList.add('on');
+  };
+  $('figure').appendChild(b);
+});
+
+$('toStars').onclick = () => show('stars');
+$('toHold').onclick = () => show('hold');
+
+/* ---------- 3: hold to finish 2026 ---------- */
+
+const HOLD_MS = 4200;
+let holding = false, power = 0, done = false, holdLast = 0;
+
+function press(on) {
+  if (done || on === holding) return;
+  holding = on;
+}
+$('hold').addEventListener('pointerdown', e => { $('hold').setPointerCapture(e.pointerId); press(true); });
+['pointerup', 'pointercancel'].forEach(n => $('hold').addEventListener(n, () => press(false)));
+$('hold').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(true); } });
+$('hold').addEventListener('keyup', () => press(false));
+$('hold').addEventListener('blur', () => press(false));
+$('hold').addEventListener('contextmenu', e => e.preventDefault());
+
+function holdFrame(now) {
+  if (done) return;
+  const dt = Math.max(0, Math.min(now - holdLast, 50));
+  holdLast = now;
+  power = Math.max(0, power + (holding ? dt / HOLD_MS : -dt / 1500));
+  $('fuse').style.transform = 'scaleX(' + Math.min(power, 1) + ')';
+  $('holdTop').textContent = HOLD_LINES[Math.min(3, Math.floor(power * 4))];
+  const s = calm ? 0 : power * power * 16;
+  $('year').style.transform = 'translate(' + (Math.random() - .5) * s + 'px,' + (Math.random() - .5) * s + 'px) scale(' + (1 - power * .22) + ')';
+  if (power >= 1) { done = true; finale(); return; }
+  requestAnimationFrame(holdFrame);
+}
+requestAnimationFrame(holdFrame);
+
+/* ---------- 4: 2027, then the message that finally gets sent ---------- */
+
+async function finale() {
+  if (navigator.vibrate) navigator.vibrate([60, 40, 200]);
+  $('hold').style.transition = 'none';
+  show('');
+  $('flash').classList.add('go');
+  boom(.9);
+  document.title = 'Happy New Year, Diksha';
+  if (!calm) for (let i = 0; i < 4; i++) firework(W / 2, H / 2, 70, 480);
+  partyUntil = performance.now() + 23000;
+  spell(['2027']);
+  await wait(3200);
+  spell(['HAPPY', 'NEW', 'YEAR']);
+  await wait(3800);
+  spell(['DIKSHA']);
+  await wait(3600);
+  if (await portrait()) await wait(4200);
+  scatter();
+  $('herReveal').classList.add('on');
+  await wait(4800);
+  $('herReveal').classList.remove('on');
+  await wait(1300);
+  show('sent');
+  for (const el of document.querySelectorAll('.bubble, .meta')) {
+    await wait(el.className === 'meta' ? 900 : 1250);
+    el.classList.add('on');
+    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (el.className.includes('bubble')) note(659.3, .11, 1.1);
+  }
+}
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
